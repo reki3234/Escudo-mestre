@@ -1,3 +1,4 @@
+
 name: Gerar APK
 
 on:
@@ -32,7 +33,7 @@ jobs:
       - name: Extrair projeto Android
         run: |
           mkdir -p projeto
-          unzip -q EscudoMestre-source (1).zip -d projeto
+          unzip -q "EscudoMestre-source (1).zip" -d projeto
 
       - name: Corrigir dependências Kotlin duplicadas
         run: |
@@ -53,4 +54,3 @@ jobs:
           name: EscudoDoMestre-apk
           path: projeto/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          
