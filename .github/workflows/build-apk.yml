@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'EscudoMestre-source (1).zip'
+      - '**.zip'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -30,10 +30,34 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Extrair projeto Android
+      - name: Localizar e extrair projeto Android
         run: |
           mkdir -p projeto
-          unzip -q "EscudoMestre-source (1).zip" -d projeto
+
+          echo "Procurando arquivo ZIP..."
+
+          ZIP=$(find . -maxdepth 1 -type f -iname 'EscudoMestre-source*.zip' | head -n 1)
+
+          if [ -z "$ZIP" ]; then
+            echo "ERRO: Nenhum arquivo EscudoMestre-source encontrado."
+            echo "Arquivos disponíveis:"
+            ls -lah
+            exit 1
+          fi
+
+          echo "Arquivo encontrado: $ZIP"
+          unzip -q "$ZIP" -d projeto
+
+          echo "Conteúdo extraído:"
+          ls -lah projeto
+
+      - name: Verificar estrutura do projeto
+        run: |
+          if [ ! -f projeto/app/build.gradle ]; then
+            echo "ERRO: Não foi encontrado projeto/app/build.gradle"
+            find projeto -maxdepth 3 -type f
+            exit 1
+          fi
 
       - name: Corrigir dependências Kotlin duplicadas
         run: |
