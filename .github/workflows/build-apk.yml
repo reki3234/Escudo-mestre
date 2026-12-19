@@ -34,13 +34,10 @@ jobs:
         run: |
           mkdir -p projeto
 
-          echo "Procurando arquivo ZIP..."
-
-          ZIP=$(find . -maxdepth 1 -type f -iname 'EscudoMestre-source*.zip' | head -n 1)
+          ZIP=$(find . -maxdepth 1 -type f -iname 'EscudoMestre*.zip' | head -n 1)
 
           if [ -z "$ZIP" ]; then
-            echo "ERRO: Nenhum arquivo EscudoMestre-source encontrado."
-            echo "Arquivos disponíveis:"
+            echo "ERRO: Arquivo EscudoMestre não encontrado."
             ls -lah
             exit 1
           fi
@@ -48,14 +45,11 @@ jobs:
           echo "Arquivo encontrado: $ZIP"
           unzip -q "$ZIP" -d projeto
 
-          echo "Conteúdo extraído:"
-          ls -lah projeto
-
       - name: Verificar estrutura do projeto
         run: |
           if [ ! -f projeto/app/build.gradle ]; then
-            echo "ERRO: Não foi encontrado projeto/app/build.gradle"
-            find projeto -maxdepth 3 -type f
+            echo "ERRO: Estrutura Android não encontrada."
+            find projeto -maxdepth 4 -type f
             exit 1
           fi
 
