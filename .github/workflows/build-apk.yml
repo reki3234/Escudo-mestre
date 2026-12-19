@@ -33,29 +33,34 @@ jobs:
       - name: Localizar e extrair projeto Android
         run: |
           mkdir -p projeto
-
           ZIP=$(find . -maxdepth 1 -type f -iname 'EscudoMestre*.zip' | head -n 1)
 
           if [ -z "$ZIP" ]; then
-            echo "ERRO: Arquivo EscudoMestre não encontrado."
+            echo "ERRO: Arquivo ZIP não encontrado."
             ls -lah
             exit 1
           fi
 
-          echo "Arquivo encontrado: $ZIP"
+          echo "Extraindo: $ZIP"
           unzip -q "$ZIP" -d projeto
 
-      - name: Verificar estrutura do projeto
+      - name: Identificar pasta do projeto
         run: |
-          if [ ! -f projeto/app/build.gradle ]; then
-            echo "ERRO: Estrutura Android não encontrada."
-            find projeto -maxdepth 4 -type f
+          GRADLE_FILE=$(find projeto -type f -path '*/app/build.gradle' | head -n 1)
+
+          if [ -z "$GRADLE_FILE" ]; then
+            echo "ERRO: app/build.gradle não encontrado."
+            find projeto -maxdepth 5 -type f
             exit 1
           fi
 
+          PROJECT_DIR="${GRADLE_FILE%/app/build.gradle}"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Projeto encontrado em: $PROJECT_DIR"
+
       - name: Corrigir dependências Kotlin duplicadas
         run: |
-          cat >> projeto/app/build.gradle <<'EOF'
+          cat >> "$PROJECT_DIR/app/build.gradle" <<'EOF'
 
           configurations.configureEach {
               exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
@@ -64,11 +69,11 @@ jobs:
           EOF
 
       - name: Compilar APK
-        run: gradle -p projeto assembleDebug
+        run: gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Disponibilizar APK para download
         uses: actions/upload-artifact@v4
         with:
           name: EscudoDoMestre-apk
-          path: projeto/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
